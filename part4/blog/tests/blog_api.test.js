@@ -13,9 +13,18 @@ beforeEach(async () => {
   await Blog.insertMany(helper.initialBlogs);
 });
 
-test("all notes are returned", async () => {
+test("all blogs are returned", async () => {
   const res = await api.get("/api/blogs");
   assert.strictEqual(res.body.length, helper.initialBlogs.length);
+});
+
+test("unique identifier of blog is named id", async () => {
+  const blogs = await api.get("/api/blogs");
+  for (const blog of blogs.body) {
+    console.log(blog);
+    assert.ok(blog.id);
+    assert.ok(!blog._id);
+  }
 });
 
 after(async () => {
