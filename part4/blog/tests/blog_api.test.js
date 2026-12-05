@@ -48,6 +48,27 @@ test("a valid blog can be added", async () => {
   assert(titles.includes("Hassan CS Journey blog"));
 });
 
+test("if blog doesn't have likes, default to zero", async () => {
+  const blog = {
+    title: "Hassan CS Journey blog",
+    author: "Hassan Siddig",
+    url: "https://hshs-dev.github.io/cs2day/",
+  };
+
+  await api
+    .post("/api/blogs")
+    .send(blog)
+    .expect(201)
+    .expect("Content-type", /application\/json/);
+
+  const blogsAtEnd = await helper.blogsInDb();
+  const blogWithZeroLike = blogsAtEnd.find(
+    (blog) => blog.title === "Hassan CS Journey blog",
+  );
+
+  assert(blogWithZeroLike.likes === 0);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
