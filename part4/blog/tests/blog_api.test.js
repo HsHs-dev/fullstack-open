@@ -21,10 +21,31 @@ test("all blogs are returned", async () => {
 test("unique identifier of blog is named id", async () => {
   const blogs = await api.get("/api/blogs");
   for (const blog of blogs.body) {
-    console.log(blog);
     assert.ok(blog.id);
     assert.ok(!blog._id);
   }
+});
+
+test("a valid blog can be added", async () => {
+  const blog = {
+    title: "Hassan CS Journey blog",
+    author: "Hassan Siddig",
+    url: "https://hshs-dev.github.io/cs2day/",
+    likes: 1000,
+  };
+
+  await api
+    .post("/api/blogs")
+    .send(blog)
+    .expect(201)
+    .expect("Content-type", /application\/json/);
+
+  const blogsAtEnd = await helper.blogsInDb();
+
+  const titles = blogsAtEnd.map((blog) => blog.title);
+
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1);
+  assert(titles.includes("Hassan CS Journey blog"));
 });
 
 after(async () => {
