@@ -114,6 +114,20 @@ test("deleting a blog works as intended", async () => {
   assert.strictEqual(blogsAtEnd.length, blogsAtStart.length - 1);
 });
 
+test("a blog can be modified", async () => {
+  const blogsAtStart = await helper.blogsInDb();
+  const blogToUpdate = blogsAtStart[0];
+  blogToUpdate.author = "Yo mama";
+
+  await api.put(`/api/blogs/${blogToUpdate.id}`).send(blogToUpdate).expect(200);
+
+  const blogsAtEnd = await helper.blogsInDb();
+  const authors = blogsAtEnd.map((blog) => blog.author);
+
+  assert(authors.includes("Yo mama"));
+  assert.strictEqual(blogsAtStart.length, blogsAtEnd.length);
+});
+
 after(async () => {
   await mongoose.connection.close();
 });
