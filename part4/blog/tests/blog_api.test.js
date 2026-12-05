@@ -66,7 +66,39 @@ test("if blog doesn't have likes, default to zero", async () => {
     (blog) => blog.title === "Hassan CS Journey blog",
   );
 
+  const titles = blogsAtEnd.map((blog) => blog.title);
+
   assert(blogWithZeroLike.likes === 0);
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1);
+  assert(titles.includes("Hassan CS Journey blog"));
+});
+
+test("if blog is missing title, respond with 400", async () => {
+  const blog = {
+    author: "Hassan Siddig",
+    url: "https://hshs-dev.github.io/cs2day/",
+    likes: 10,
+  };
+
+  await api.post("/api/blogs").send(blog).expect(400);
+
+  const blogsAtEnd = await helper.blogsInDb();
+
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length);
+});
+
+test("if blog is missing url, respond with 400", async () => {
+  const blog = {
+    title: "Hassan CS Journey blog",
+    author: "Hassan Siddig",
+    likes: 10,
+  };
+
+  await api.post("/api/blogs").send(blog).expect(400);
+
+  const blogsAtEnd = await helper.blogsInDb();
+
+  assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length);
 });
 
 after(async () => {
